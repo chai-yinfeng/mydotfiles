@@ -1,10 +1,11 @@
 return {
   {
     'MeanderingProgrammer/render-markdown.nvim',
-    ft = { 'markdown' },
+    ft = { 'markdown', 'opencode_output' },
     cmd = { 'RenderMarkdown' },
     dependencies = { 'nvim-treesitter/nvim-treesitter', 'mini.icons' },
     opts = {
+      file_types = { 'markdown', 'opencode_output' },
       code = { sign = false, width = 'block', right_pad = 1 },
       heading = { sign = false, icons = {} },
     },

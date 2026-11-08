@@ -1,8 +1,10 @@
 # macOS development tools. Homebrew resolves their transitive dependencies.
+tap "anomalyco/tap"
 
 # Shared shell, editor, and terminal configuration.
 brew "git"
 brew "neovim"
+brew "anomalyco/tap/opencode-v2"
 brew "tmux"
 brew "starship"
 brew "zoxide"

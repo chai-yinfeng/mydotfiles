@@ -34,6 +34,42 @@ rendering. Insert mode and the cursor line show the source for editing.
 Treesitter's `markdown` and `markdown_inline` parsers come from LazyVim's core
 configuration. No browser is required.
 
+## Source reading with OpenCode
+
+`sudo-tee/opencode.nvim` connects a right-side chat panel to the OpenCode CLI.
+Install the CLI with `brew install anomalyco/tap/opencode-v2` (also declared in
+the root Brewfile), then run `opencode` and `/connect` to connect your provider.
+For an existing ChatGPT Plus/Pro subscription, select OpenAI and its subscription
+sign-in option; API-key billing is separate. Authentication stays outside this
+repository. Use `<leader>op` to select the intended provider and model before
+sending code; do not assume the automatically selected model uses your subscription.
+
+Run `:Lazy install` after pulling this configuration, restart Neovim, and use
+`:checkhealth opencode` to check the CLI and server connection.
+
+New sessions default to `plan`. This is a reading/planning default, not a
+read-only sandbox: OpenCode permissions still determine what the agent may do.
+Prompts include the current file and enabled editor context; cursor context
+includes the current line and five lines on either side. Check the context bar
+before sending sensitive code. Type `#` in the input to inspect or remove context.
+
+| Key | Action |
+| --- | --- |
+| `<leader>oi` | Open the prompt in Insert mode |
+| `<leader>oy` in Visual mode | Attach the selection, including its source location |
+| `<leader>ot` | Switch between chat and code |
+| `<leader>og` | Hide or restore the panel |
+| `<leader>op` | Select provider and model |
+| `gf` in chat output | Open the file referenced at the cursor |
+| `gr` in the panel | Browse code references |
+| `<Esc>`, then `<CR>` in the input | Leave Insert mode and send the prompt |
+
+Chat output shares the existing Markdown renderer. Keep normal LSP navigation
+for definitions and references. Ask the agent for file paths, symbols, line
+numbers, and a small reading sequence; attach the next confusing selection in
+the same session. Editor position provides location, not proof of what you have
+understood, so state which part is clear and which question remains.
+
 ## Code locations from Codex
 
 Use Neovim's built-in commands; no custom location parser is configured:
