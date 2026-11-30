@@ -116,6 +116,23 @@ profile or `PI_CODING_AGENT_DIR` override, link `AGENTS.md` inside that active
 agent directory instead. The native omp entry does not require enabling Codex
 configuration discovery.
 
+## Claude Code working preferences
+
+The planner instructions and the `implementer` subagent are maintained in
+`claude/CLAUDE.md` and `claude/agents/implementer.md`. Back up any existing
+files at the destinations before setting up the links. From this repository
+root:
+
+```bash
+mkdir -p "$HOME/.claude/agents"
+ln -s "$PWD/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+ln -s "$PWD/claude/agents/implementer.md" "$HOME/.claude/agents/implementer.md"
+```
+
+Edit the tracked files directly so the links stay intact. Claude Code's Edit
+and Write tools can require the real target path. Use a stable checkout path
+and open a new Claude Code session after changing the global instructions.
+
 ## Agent skills
 
 Keep personal skills in `~/.agents/skills`, one directory per skill with
@@ -126,17 +143,19 @@ its own `SKILL.md`. Codex and OpenCode V2 discover skills there. A repository's
 Install the personal selections from their upstream sources:
 
 - [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated): `gh-fix-ci` and `playwright`.
+- [Anthropic skills](https://github.com/anthropics/skills/tree/main/skills): `frontend-design` and `pdf`.
 - [Matt Pocock's skills](https://github.com/mattpocock/skills): `diagnosing-bugs`, `grill-me`, and its required `grilling` skill.
 - [Archify](https://github.com/tt-a1i/archify): install using the upstream instructions.
 
-For the OpenAI and Matt Pocock entries, use Codex's `skill-installer` with
+For the OpenAI, Anthropic, and Matt Pocock entries, use Codex's `skill-installer` with
 `~/.agents/skills` as the destination. Start a new session and use `$grill-me`
 to select the interview workflow explicitly. Installing a skill does not
 install its external CLI dependencies.
 
 [Graphify](https://github.com/Graphify-Labs/graphify) is installed separately
 as a uv tool. Its Python package is `graphifyy`, and its command is `graphify`.
-Follow upstream's agent-specific setup when skill integration is needed.
+To register its optional skill in `~/.agents/skills`, use Graphify's own
+`graphify install --platform agents` on versions that support that option.
 
 ---
 
