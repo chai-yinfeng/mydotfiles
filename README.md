@@ -88,27 +88,33 @@ Track intentional configuration overrides, not copies of upstream defaults. Yazi
 
 The configured `tokyonight_moon` bat theme is the unmodified [Tokyo Night Sublime export](https://github.com/folke/tokyonight.nvim/blob/cdc07ac78467a233fd62c493de29a17e0cf2b2b6/extras/sublime/tokyonight_moon.tmTheme), stored under `bat/themes/` with its upstream license. After linking `bat/` on a new machine, build the local cache with `bat cache --build` before using the custom default theme. Run `bat zsh/.zshrc` from the repository root to preview the configured defaults. Generated theme caches stay outside the repository.
 
-## Codex working preferences
+## Codex and omp working preferences
 
-`codex/AGENTS.md` contains reusable working agreements: discuss code changes
-before implementation, prefer existing capabilities, follow upstream conventions,
-keep commits focused, update relevant documentation, and restrict public uploads
-and pushes. The owner's personal GitHub repositories are an explicit exception
-for authorized task changes; upstream repositories are not.
+`codex/AGENTS.md` is the single maintained source for both Codex and omp's global
+working preferences, including communication style, implementation discussions,
+upstream conventions, focused commits, proportional verification, documentation,
+and restrictions on public uploads and pushes. The owner's personal GitHub
+repositories are an explicit exception for authorized task changes; upstream
+repositories are not.
 
-Link this file to Codex's global instruction path (adjust the source path if the
+Link both global instruction paths to this file (adjust the source path if the
 repository is elsewhere):
 
 ```bash
-mkdir -p ~/.codex
-ln -s ~/mydotfiles/codex/AGENTS.md ~/.codex/AGENTS.md
+mkdir -p ~/.codex ~/.omp/agent
+ln -s ~/Desktop/Coding_projects/mydotfiles/codex/AGENTS.md ~/.codex/AGENTS.md
+ln -s ~/Desktop/Coding_projects/mydotfiles/codex/AGENTS.md ~/.omp/agent/AGENTS.md
 ```
 
-If global instructions already exist, merge them before linking. Restart Codex to
-load the new instructions. Keep project-specific build commands, tests, and
-architecture guidance in each repository's own `AGENTS.md`. If `CODEX_HOME` is
-customized, use its directory instead of `~/.codex`. A non-empty
-`AGENTS.override.md` there takes precedence over `AGENTS.md`.
+If global instructions already exist, merge them into the source and replace the
+old entry with a symlink; do not keep separately maintained copies. Restart Codex
+and start a new omp session to load the shared instructions. Keep project-specific
+build commands, tests, and architecture guidance in each repository's own
+`AGENTS.md`. If `CODEX_HOME` is customized, use its directory instead of
+`~/.codex`; a non-empty `AGENTS.override.md` there takes precedence. For an omp
+profile or `PI_CODING_AGENT_DIR` override, link `AGENTS.md` inside that active
+agent directory instead. The native omp entry does not require enabling Codex
+configuration discovery.
 
 ---
 
