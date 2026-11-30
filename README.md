@@ -152,10 +152,18 @@ For the OpenAI, Anthropic, and Matt Pocock entries, use Codex's `skill-installer
 to select the interview workflow explicitly. Installing a skill does not
 install its external CLI dependencies.
 
-[Graphify](https://github.com/Graphify-Labs/graphify) is installed separately
-as a uv tool. Its Python package is `graphifyy`, and its command is `graphify`.
-To register its optional skill in `~/.agents/skills`, use Graphify's own
-`graphify install --platform agents` on versions that support that option.
+The [Graphify skill](skills/graphify/SKILL.md) runs the pinned `graphifyy`
+package on demand with `uvx`. To make it available in other projects, link it
+from the repository root:
+
+```bash
+mkdir -p "$HOME/.agents/skills"
+ln -s "$PWD/skills/graphify" "$HOME/.agents/skills/graphify"
+```
+
+Start a new session in the target project and invoke `$graphify`. `uv` is
+required. The first run may need network access; uv can reuse cached packages
+on later runs. The graph remains in the target project's `graphify-out/`.
 
 ---
 
