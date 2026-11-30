@@ -116,6 +116,28 @@ profile or `PI_CODING_AGENT_DIR` override, link `AGENTS.md` inside that active
 agent directory instead. The native omp entry does not require enabling Codex
 configuration discovery.
 
+## Agent skills
+
+Keep personal skills in `~/.agents/skills`, one directory per skill with
+its own `SKILL.md`. Codex and OpenCode V2 discover skills there. A repository's
+`.agents/skills` is for skills specific to that checkout. Claude Code uses
+`~/.claude/skills` and project-level `.claude/skills` for its own local discovery.
+
+Install the personal selections from their upstream sources:
+
+- [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated): `gh-fix-ci` and `playwright`.
+- [Matt Pocock's skills](https://github.com/mattpocock/skills): `diagnosing-bugs`, `grill-me`, and its required `grilling` skill.
+- [Archify](https://github.com/tt-a1i/archify): install using the upstream instructions.
+
+For the OpenAI and Matt Pocock entries, use Codex's `skill-installer` with
+`~/.agents/skills` as the destination. Start a new session and use `$grill-me`
+to select the interview workflow explicitly. Installing a skill does not
+install its external CLI dependencies.
+
+[Graphify](https://github.com/Graphify-Labs/graphify) is installed separately
+as a uv tool. Its Python package is `graphifyy`, and its command is `graphify`.
+Follow upstream's agent-specific setup when skill integration is needed.
+
 ---
 
 ## Shell stack
