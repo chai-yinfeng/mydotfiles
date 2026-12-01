@@ -147,11 +147,10 @@ Codex-only skills are outside this setup.
 
 | Skill | Source and install method | Runtime or usage notes |
 | --- | --- | --- |
-| `archify` | [Archify](https://github.com/tt-a1i/archify), installed in the shared directory by the upstream installer | Requires Node.js 18+. The install source and digest are in `~/.agents/.skill-lock.json`; that file is not the full shared inventory. |
+| `archify` | [Archify v3.2.0](https://github.com/tt-a1i/archify/releases/tag/v3.2.0), unpack the release into the shared directory | Requires Node.js 18+. See the pinned install below. |
 | `diagnosing-bugs` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install from upstream into the shared directory | |
 | `frontend-design`, `pdf` | [Anthropic skills](https://github.com/anthropics/skills/tree/main/skills), install from upstream into the shared directory | See the `pdf` skill for its CLI and Python dependencies. |
 | `gh-fix-ci` | [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated), install from upstream into the shared directory | Requires an authenticated `gh`. |
-| `graphify` | [Dotfiles](skills/graphify/SKILL.md), link into the shared directory | Requires `uv`; runs the pinned `graphifyy` package on demand. |
 | `grill-me`, `grilling` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install both from upstream into the shared directory | In Codex, `$grill-me` is the explicit entry point and delegates to `grilling`. |
 | `impeccable` | [Impeccable](https://github.com/pbakaus/impeccable), install into the shared directory following the upstream instructions | Use the launcher from the loaded skill's directory. |
 | `playwright` | [Dotfiles](skills/playwright/SKILL.md), link the locally maintained OpenAI skill into the shared directory | The wrapper prefers a CLI on `PATH`; install the CLI separately for sandboxed use. |
@@ -162,8 +161,30 @@ keep the correct link or move the old copy aside before creating a link:
 ```bash
 mkdir -p "$HOME/.agents/skills" "$HOME/.claude"
 ln -s "$HOME/.agents/skills" "$HOME/.claude/skills"
-ln -s "$PWD/skills/graphify" "$HOME/.agents/skills/graphify"
 ln -s "$PWD/skills/playwright" "$HOME/.agents/skills/playwright"
+```
+
+On a fresh machine, install Archify directly into the shared directory.
+Keep an existing installation in place unless you intend to replace it.
+The old `archify.si` download recorded by the installer is no longer
+available; the GitHub release has the same version but is a different build.
+
+```bash
+(
+  set -e
+  skills="$HOME/.agents/skills"
+  mkdir -p "$skills"
+  if [ -e "$skills/archify" ] || [ -L "$skills/archify" ]; then
+    printf '%s\n' "Archify is already installed at $skills/archify"
+    exit 1
+  fi
+  archive="$(mktemp)"
+  trap 'rm -f "$archive"' EXIT
+  curl -fsSL https://github.com/tt-a1i/archify/releases/download/v3.2.0/archify.zip -o "$archive"
+  printf '%s  %s\n' 70e210265c59f24dcbdf2a502ff671104b5454e7ee7d3554aecd86bad32384f5 "$archive" | shasum -a 256 -c
+  unzip -qn "$archive" -d "$skills"
+  node "$skills/archify/bin/archify.mjs" doctor
+)
 ```
 
 Install the pinned Playwright CLI in the Node environment the agents run with:
