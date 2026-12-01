@@ -135,35 +135,47 @@ and open a new Claude Code session after changing the global instructions.
 
 ## Agent skills
 
-Keep personal skills in `~/.agents/skills`, one directory per skill with
-its own `SKILL.md`. Codex and OpenCode V2 discover skills there. A repository's
-`.agents/skills` is for skills specific to that checkout. Claude Code uses
-`~/.claude/skills` and project-level `.claude/skills` for its own local discovery.
+Use `~/.agents/skills` as the single global install directory for personal
+skills. Codex and OpenCode V2 discover it directly. Claude Code uses
+`~/.claude/skills`; link that path to the shared directory instead of installing
+a second copy. When asking any agent to install a shared skill, specify
+`~/.agents/skills/<skill-name>` as the destination. Use a repository's
+`.agents/skills` for skills scoped to that checkout.
 
-Install the personal selections from their upstream sources:
+This list records the shared skills. Codex-managed built-ins, plugins and
+Codex-only skills are outside this setup.
 
-- [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated): `gh-fix-ci` and `playwright`.
-- [Anthropic skills](https://github.com/anthropics/skills/tree/main/skills): `frontend-design` and `pdf`.
-- [Matt Pocock's skills](https://github.com/mattpocock/skills): `diagnosing-bugs`, `grill-me`, and its required `grilling` skill.
-- [Archify](https://github.com/tt-a1i/archify): install using the upstream instructions.
+| Skill | Source and install method | Runtime or usage notes |
+| --- | --- | --- |
+| `archify` | [Archify](https://github.com/tt-a1i/archify), installed in the shared directory by the upstream installer | Requires Node.js 18+. The install source and digest are in `~/.agents/.skill-lock.json`; that file is not the full shared inventory. |
+| `diagnosing-bugs` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install from upstream into the shared directory | |
+| `frontend-design`, `pdf` | [Anthropic skills](https://github.com/anthropics/skills/tree/main/skills), install from upstream into the shared directory | See the `pdf` skill for its CLI and Python dependencies. |
+| `gh-fix-ci` | [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated), install from upstream into the shared directory | Requires an authenticated `gh`. |
+| `graphify` | [Dotfiles](skills/graphify/SKILL.md), link into the shared directory | Requires `uv`; runs the pinned `graphifyy` package on demand. |
+| `grill-me`, `grilling` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install both from upstream into the shared directory | In Codex, `$grill-me` is the explicit entry point and delegates to `grilling`. |
+| `impeccable` | [Impeccable](https://github.com/pbakaus/impeccable), install into the shared directory following the upstream instructions | Use the launcher from the loaded skill's directory. |
+| `playwright` | [Dotfiles](skills/playwright/SKILL.md), link the locally maintained OpenAI skill into the shared directory | The wrapper prefers a CLI on `PATH`; install the CLI separately for sandboxed use. |
 
-For the OpenAI, Anthropic, and Matt Pocock entries, use Codex's `skill-installer` with
-`~/.agents/skills` as the destination. Start a new session and use `$grill-me`
-to select the interview workflow explicitly. Installing a skill does not
-install its external CLI dependencies.
-
-The [Graphify skill](skills/graphify/SKILL.md) runs the pinned `graphifyy`
-package on demand with `uvx`. To make it available in other projects, link it
-from the repository root:
+Set up the links from this repository root. If a destination already exists,
+keep the correct link or move the old copy aside before creating a link:
 
 ```bash
-mkdir -p "$HOME/.agents/skills"
+mkdir -p "$HOME/.agents/skills" "$HOME/.claude"
+ln -s "$HOME/.agents/skills" "$HOME/.claude/skills"
 ln -s "$PWD/skills/graphify" "$HOME/.agents/skills/graphify"
+ln -s "$PWD/skills/playwright" "$HOME/.agents/skills/playwright"
 ```
 
-Start a new session in the target project and invoke `$graphify`. `uv` is
-required. The first run may need network access; uv can reuse cached packages
-on later runs. The graph remains in the target project's `graphify-out/`.
+Install the pinned Playwright CLI in the Node environment the agents run with:
+
+```bash
+npm install -g @playwright/cli@0.1.25
+"$HOME/.agents/skills/playwright/scripts/playwright_cli.sh" --version
+```
+
+If there is no compatible browser, run `playwright-cli install-browser` from
+an interactive terminal. The wrapper's `npx` fallback may need network access
+to install the CLI. Skill installation alone does not install runtime dependencies.
 
 ---
 
