@@ -17,7 +17,7 @@ It is not intended to capture full machine provisioning, hardware drivers, host-
 - `neovim`
 - `yazi`
 - macOS package declarations in `Brewfile`
-- Codex global working preferences
+- Shared agent instructions (`codex/AGENTS.md`), Claude Code workflow (`claude/`), maintained skills (`skills/`), and agent link script (`scripts/sync-agents.sh`)
 
 ### Explicitly excluded from this repository
 - GPU drivers
@@ -78,50 +78,63 @@ Current or intended tracked files:
 - `bat/`
 - `Brewfile` (macOS package manifest, not a configuration symlink)
 - `codex/AGENTS.md`
+- `claude/CLAUDE.md` and `claude/agents/implementer.md`
+- `skills/playwright/`
+- `scripts/sync-agents.sh`
 
 The exact directory layout may evolve, but the boundary remains the same:
 portable user configuration belongs here, machine-local operational state does not.
 
 The managed `~/.zshrc` links to `zsh/.zshrc` and optionally sources `~/.zshrc.local`. Link `nvim/` to `~/.config/nvim`, `yazi/` to `~/.config/yazi`, and `bat/` to `~/.config/bat`; keep host-specific settings outside this repository.
 
-Track intentional configuration overrides, not copies of upstream defaults. Yazi's small configuration preserves the deliberate choice to show hidden files. `bat/config` selects Tokyo Night Moon (`tokyonight_moon`), automatic paging, and the full display style. `eza` continues to use its defaults.
+Track intentional configuration overrides, not copies of upstream defaults. Yazi's small configuration preserves the deliberate choice to show hidden files. `bat/config` selects `Catppuccin Mocha`, automatic paging, and the full display style. `eza` continues to use its defaults.
 
-The configured `tokyonight_moon` bat theme is the unmodified [Tokyo Night Sublime export](https://github.com/folke/tokyonight.nvim/blob/cdc07ac78467a233fd62c493de29a17e0cf2b2b6/extras/sublime/tokyonight_moon.tmTheme), stored under `bat/themes/` with its upstream license. After linking `bat/` on a new machine, build the local cache with `bat cache --build` before using the custom default theme. Run `bat zsh/.zshrc` from the repository root to preview the configured defaults. Generated theme caches stay outside the repository.
+`Catppuccin Mocha` is built into `bat` 0.25.0 and newer, so no custom `.tmTheme` file is stored in the repository. Run `bat zsh/.zshrc` from the repository root to preview the configured defaults. On older distributions whose packaged `bat` predates 0.25.0, install the upstream `Catppuccin Mocha.tmTheme` into `bat/themes/` locally and run `bat cache --build`.
 
-## Codex and omp working preferences
+## Shared agent working preferences
 
-`codex/AGENTS.md` is the single maintained source for both Codex and omp's global
-working preferences, including communication style, implementation discussions,
-upstream conventions, focused commits, proportional verification, documentation,
-and restrictions on public uploads and pushes. The owner's personal GitHub
-repositories are an explicit exception for authorized task changes; upstream
-repositories are not.
+`codex/AGENTS.md` is the single maintained source for global working preferences
+shared across non-Claude agent harnesses (Codex, omp, OpenCode, Pi, and
+Antigravity). It covers communication rhythm, discussion-before-implementation,
+proportional verification, and git/push boundaries (keeping personal GitHub
+account `chai-yinfeng` separate from upstream repositories).
 
-Link both global instruction paths to this file (adjust the source path if the
-repository is elsewhere):
+Run the idempotent sync script from the repository root to link all global
+instruction files, Claude rules/subagent files, and maintained skills:
 
 ```bash
-mkdir -p ~/.codex ~/.omp/agent
-ln -s ~/Desktop/Coding_projects/mydotfiles/codex/AGENTS.md ~/.codex/AGENTS.md
-ln -s ~/Desktop/Coding_projects/mydotfiles/codex/AGENTS.md ~/.omp/agent/AGENTS.md
+./scripts/sync-agents.sh --check   # dry-run check
+./scripts/sync-agents.sh           # create missing symlinks and run doctor
+```
+
+Use `./scripts/sync-agents.sh --backup` to back up conflicting non-matching
+targets before linking, or link the shared instructions manually if needed:
+
+```bash
+mkdir -p ~/.codex ~/.omp/agent ~/.config/opencode ~/.pi/agent ~/.gemini/config
+ln -s "$PWD/codex/AGENTS.md" ~/.codex/AGENTS.md
+ln -s "$PWD/codex/AGENTS.md" ~/.omp/agent/AGENTS.md
+ln -s "$PWD/codex/AGENTS.md" ~/.config/opencode/AGENTS.md
+ln -s "$PWD/codex/AGENTS.md" ~/.pi/agent/AGENTS.md
+ln -s "$PWD/codex/AGENTS.md" ~/.gemini/config/AGENTS.md
 ```
 
 If global instructions already exist, merge them into the source and replace the
-old entry with a symlink; do not keep separately maintained copies. Restart Codex
-and start a new omp session to load the shared instructions. Keep project-specific
+old entry with a symlink; do not keep separately maintained copies. Restart the
+corresponding agent session to load updated instructions. Keep project-specific
 build commands, tests, and architecture guidance in each repository's own
-`AGENTS.md`. If `CODEX_HOME` is customized, use its directory instead of
-`~/.codex`; a non-empty `AGENTS.override.md` there takes precedence. For an omp
-profile or `PI_CODING_AGENT_DIR` override, link `AGENTS.md` inside that active
-agent directory instead. The native omp entry does not require enabling Codex
-configuration discovery.
+`AGENTS.md`. Override paths when customized: `CODEX_HOME` for Codex (a
+non-empty `AGENTS.override.md` there takes precedence), `OMP_AGENT_DIR` /
+`PI_CODING_AGENT_DIR` for omp and Pi, or `~/.gemini/GEMINI.md` if using the
+standalone Gemini CLI instead of Antigravity.
 
 ## Claude Code working preferences
 
-The planner instructions and the `implementer` subagent are maintained in
-`claude/CLAUDE.md` and `claude/agents/implementer.md`. Back up any existing
-files at the destinations before setting up the links. From this repository
-root:
+Claude Code uses its own planner-and-implementer workflow in `claude/CLAUDE.md`
+and `claude/agents/implementer.md` (with explicit subagent model selection), so
+it is maintained separately from `codex/AGENTS.md`. `./scripts/sync-agents.sh`
+links both files automatically; to link manually from the repository root (after
+backing up existing files):
 
 ```bash
 mkdir -p "$HOME/.claude/agents"
@@ -136,14 +149,20 @@ and open a new Claude Code session after changing the global instructions.
 ## Agent skills
 
 Use `~/.agents/skills` as the single global install directory for personal
-skills. Codex and OpenCode V2 discover it directly. Claude Code uses
-`~/.claude/skills`; link that path to the shared directory instead of installing
-a second copy. When asking any agent to install a shared skill, specify
+skills. Codex, OpenCode V2, Pi, omp, Gemini CLI, and Antigravity discover it
+directly. Claude Code uses `~/.claude/skills`; link that path to the shared
+directory instead of installing a second copy (if you later need Claude-only
+skills, switch from linking the directory to linking individual shared skill
+subdirectories). When asking any agent to install a shared skill, specify
 `~/.agents/skills/<skill-name>` as the destination. Use a repository's
 `.agents/skills` for skills scoped to that checkout.
 
-This list records the shared skills. Codex-managed built-ins, plugins and
-Codex-only skills are outside this setup.
+Because `~/.claude/skills` links to `~/.agents/skills`, tools that scan both
+ecosystems (such as omp) may load the same skills twice unless Claude user
+skill discovery is disabled (for example, `enableClaudeUser: false` in omp).
+
+This list records the shared skills. Codex-managed built-ins, plugins, and
+harness-only skills are outside this setup.
 
 | Skill | Source and install method | Runtime or usage notes |
 | --- | --- | --- |
@@ -153,10 +172,11 @@ Codex-only skills are outside this setup.
 | `gh-fix-ci` | [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated), install from upstream into the shared directory | Requires an authenticated `gh`. |
 | `grill-me`, `grilling` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install both from upstream into the shared directory | In Codex, `$grill-me` is the explicit entry point and delegates to `grilling`. |
 | `impeccable` | [Impeccable](https://github.com/pbakaus/impeccable), install into the shared directory following the upstream instructions | Use the launcher from the loaded skill's directory. |
-| `playwright` | [Dotfiles](skills/playwright/SKILL.md), link the locally maintained OpenAI skill into the shared directory | The wrapper prefers a CLI on `PATH`; install the CLI separately for sandboxed use. |
+| `playwright` | [Dotfiles](skills/playwright/SKILL.md), link the locally maintained OpenAI skill into the shared directory | Wrapper prefers `playwright-cli` on `PATH` and falls back to pinned `npx`. Optional on headless servers (`--skip-playwright`). |
 
-Set up the links from this repository root. If a destination already exists,
-keep the correct link or move the old copy aside before creating a link:
+Set up the links from this repository root using `./scripts/sync-agents.sh`
+(pass `--skip-playwright` on headless servers that do not run browser tasks),
+or run the manual commands below:
 
 ```bash
 mkdir -p "$HOME/.agents/skills" "$HOME/.claude"
@@ -257,7 +277,7 @@ The optional `~/.zshrc.local` holds host-specific setup such as Homebrew, Conda,
 ### Starship
 `starship` is used as the prompt layer because it separates prompt styling from shell logic.
 
-The tracked prompt uses the Tokyo Night preset's segmented layout, colors, Git indicators, language modules, and clock. The OS module is omitted; a hostname segment appears only in SSH sessions and trims the domain at the first dot. Use a Nerd Font for the preset's icons and separators. This is an editable preset snapshot, not automatic inheritance: regenerating the preset over this file would discard the hostname customization.
+The tracked prompt uses the segmented layout, Git indicators, language modules, and clock styled with the `catppuccin_mocha` palette. The OS module is omitted; a hostname segment appears only in SSH sessions and trims the domain at the first dot. Use a Nerd Font for the icons and separators. This is an editable configuration snapshot, not automatic inheritance: regenerating a preset over this file would discard the hostname customization and palette mapping.
 
 Benefits:
 - cross-shell portability
