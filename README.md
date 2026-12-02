@@ -321,14 +321,14 @@ Role:
 Configuration goals:
 - stable remote session handling
 - readable window and pane navigation
-- lightweight base configuration before adding optional plugins
+- lightweight base configuration styled with native Catppuccin Mocha colors before adding optional plugins
 - compatibility with later Neovim integration
 
 ---
 
 ## Neovim
 
-The repository's `nvim/` directory contains a LazyVim Starter-based configuration linked to `~/.config/nvim`. Neovim 0.12.0 or newer is required; `nvim/lazy-lock.json` records plugin revisions and should be committed.
+The repository's `nvim/` directory contains a LazyVim Starter-based configuration linked to `~/.config/nvim` and sets `catppuccin-mocha` as the active colorscheme (`nvim/lua/plugins/colorscheme.lua`). Neovim 0.12.0 or newer is required; `nvim/lazy-lock.json` records plugin revisions and should be committed.
 
 Language extras are enabled in `nvim/lazyvim.json`: C/C++ (`clangd`), Go (`gopls`), Python (Pyright and Ruff), and Rust (rust-analyzer with Clippy). Lua support comes from LazyVim core. Mason installs configured language servers and selected formatters; Linux arm64 uses the distro-provided clangd because Mason does not provide a compatible clangd binary. Rust tools remain managed by the Rust toolchain.
 
