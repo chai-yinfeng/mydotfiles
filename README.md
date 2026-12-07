@@ -268,7 +268,7 @@ It adds these user-level tool directories to `PATH` only when they exist:
 - `$HOME/go/bin`
 - `$HOME/.cargo/bin`
 
-The optional `~/.zshrc.local` holds host-specific setup such as Homebrew, Conda, NVM, and local proxy functions.
+The shared `.zshrc` first loads the optional `~/.zshrc.local` for host-specific setup such as Homebrew, Conda, NVM, and local proxy functions. It then adds the user-level tool directories above to `PATH` before checking for optional tool integrations.
 
 ---
 

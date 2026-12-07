@@ -10,6 +10,13 @@ if [[ -r "$HOME/.zshrc.local" ]]; then
   source "$HOME/.zshrc.local"
 fi
 
+# Make user-installed commands available before checking for integrations.
+typeset -U path
+for user_bin in "$HOME/.cargo/bin" "$HOME/go/bin" "$HOME/.local/bin"; do
+  [[ -d "$user_bin" ]] && path=("$user_bin" $path)
+done
+unset user_bin
+
 # Yazi's wrapper returns the last directory to this shell.
 if command -v yazi >/dev/null 2>&1; then
   function y() {
@@ -76,10 +83,12 @@ setopt INTERACTIVE_COMMENTS
 
 # -----------------------------
 # Completion system
-# compinit initializes zsh completion
+# The local overlay may already initialize completion for tools such as NVM.
 # -----------------------------
-autoload -Uz compinit
-compinit
+if (( ! $+functions[compdef] )); then
+  autoload -Uz compinit
+  compinit
+fi
 
 # -----------------------------
 # Use Emacs-style keybindings
@@ -138,10 +147,3 @@ elif [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; th
 elif [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
   source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
-
-# Add user-managed tool directories only when installed.
-typeset -U path
-for user_bin in "$HOME/.cargo/bin" "$HOME/go/bin" "$HOME/.local/bin"; do
-  [[ -d "$user_bin" ]] && path=("$user_bin" $path)
-done
-unset user_bin
