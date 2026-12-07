@@ -22,6 +22,28 @@ if command -v yazi >/dev/null 2>&1; then
   }
 fi
 
+# Herdr panes need Codex to run with --no-daemon, otherwise Herdr cannot
+# track the session and approval hooks run outside the pane's process tree.
+function codex() {
+  if [[ -z "${HERDR_PANE_ID:-}${HC_TERMINAL_ID:-}" ]] || (( ${argv[(I)--no-daemon]} )); then
+    command codex "$@"
+    return
+  fi
+  case "${1-}" in
+    resume|fork)
+      local sub="$1"
+      shift
+      command codex "$sub" --no-daemon "$@"
+      ;;
+    agents|exec|e|review|login|logout|mcp|plugin|app-server|remote-control|app|completion|update|doctor|sandbox|debug|apply|a|queue|archive|delete|migrate-rollouts|migrate-nfs-db|unarchive|cloud|exec-server|features|help)
+      command codex "$@"
+      ;;
+    *)
+      command codex --no-daemon "$@"
+      ;;
+  esac
+}
+
 # -----------------------------
 # History configuration
 # HISTFILE: where command history is stored
