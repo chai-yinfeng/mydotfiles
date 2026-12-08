@@ -174,6 +174,7 @@ expected_external_skills=(
   grilling
   impeccable
   pdf
+  pptx
 )
 
 for skill_name in "${expected_external_skills[@]}"; do

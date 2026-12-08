@@ -168,7 +168,7 @@ harness-only skills are outside this setup.
 | --- | --- | --- |
 | `archify` | [Archify v3.2.0](https://github.com/tt-a1i/archify/releases/tag/v3.2.0), unpack the release into the shared directory | Requires Node.js 18+. See the pinned install below. |
 | `diagnosing-bugs` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install from upstream into the shared directory | |
-| `frontend-design`, `pdf` | [Anthropic skills](https://github.com/anthropics/skills/tree/main/skills), install from upstream into the shared directory | See the `pdf` skill for its CLI and Python dependencies. |
+| `frontend-design`, `pdf`, `pptx` | [Anthropic skills](https://github.com/anthropics/skills/tree/main/skills), install from upstream into the shared directory | See the `pdf` and `pptx` skills for their CLI, Python, and Node dependencies. |
 | `gh-fix-ci` | [OpenAI curated skills](https://github.com/openai/skills/tree/main/skills/.curated), install from upstream into the shared directory | Requires an authenticated `gh`. |
 | `grill-me`, `grilling` | [Matt Pocock's skills](https://github.com/mattpocock/skills), install both from upstream into the shared directory | In Codex, `$grill-me` is the explicit entry point and delegates to `grilling`. |
 | `impeccable` | [Impeccable](https://github.com/pbakaus/impeccable), install into the shared directory following the upstream instructions | Use the launcher from the loaded skill's directory. |
